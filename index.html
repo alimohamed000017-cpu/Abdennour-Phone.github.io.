@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عبد النور فون - Abdennour Phone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap');
+        body { font-family: 'Cairo', sans-serif; scroll-behavior: smooth; overflow-x: hidden; }
+        .product-card:hover { transform: translateY(-5px); transition: all 0.3s ease; }
+        .active-cat { background-color: #1d4ed8 !important; color: white !important; }
+        
+        /* إصلاح جذري للسلة الجانبية */
+        #cart-sidebar { 
+            transition: all 0.4s ease-in-out; 
+            z-index: 9999;
+            right: 0;
+            left: auto;
+            transform: translateX(100%); /* مخفية تماماً خارج الشاشة يميناً */
+            visibility: hidden;
+        }
+        
+        /* الكلاس المسؤول عن الإظهار */
+        #cart-sidebar.cart-visible { 
+            transform: translateX(0); 
+            visibility: visible;
+        }
+
+        /* طبقة خلفية معتمة عند فتح السلة */
+        #cart-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 9998;
+        }
+        #cart-overlay.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- طبقة التعتيم -->
+    <div id="cart-overlay" onclick="toggleCart()"></div>
+
+    <!-- Header / Navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-50 border-b-4 border-blue-600">
+        <div class="container mx-auto px-4 py-3 flex flex-wrap justify-between items-center">
+            <div class="flex items-center space-x-reverse space-x-3">
+                <div class="bg-blue-600 text-white p-2 rounded-full shadow-lg">
+                    <i class="fas fa-phone-alt fa-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black text-blue-900 leading-none">عبد النور فون</h1>
+                    <p class="text-xs text-blue-600 font-bold uppercase tracking-tighter">Abdennour Phone</p>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex space-x-reverse space-x-8 text-lg font-bold">
+                <a href="#" onclick="filterCategory('all')" class="hover:text-blue-600 transition">الرئيسية</a>
+                <a href="#categories" onclick="filterCategory('phones')" class="hover:text-blue-600 transition">هواتف</a>
+                <a href="#categories" onclick="filterCategory('accessories')" class="hover:text-blue-600 transition">إكسسوارات</a>
+                <a href="#categories" onclick="filterCategory('parts')" class="hover:text-blue-600 transition">قطع غيار</a>
+            </nav>
+
+            <div class="flex items-center space-x-reverse space-x-4">
+                <button onclick="toggleCart()" class="relative p-2 text-blue-900 hover:text-blue-600 transition">
+                    <i class="fas fa-shopping-bag fa-lg"></i>
+                    <span id="cart-count" class="absolute -top-1 -right-1 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative bg-blue-900 text-white overflow-hidden py-12 md:py-20">
+        <div class="absolute inset-0 opacity-10">
+            <i class="fas fa-mobile-alt absolute -bottom-10 -left-10 text-[20rem] rotate-12"></i>
+        </div>
+        <div class="container mx-auto px-4 relative z-10 flex flex-col md:flex-row items-center">
+            <div class="md:w-3/5 text-right">
+                <span class="bg-blue-500 text-white px-4 py-1 rounded-full text-sm font-bold mb-4 inline-block">مرحباً بكم في متجرنا</span>
+                <h2 class="text-4xl md:text-6xl font-black mb-6 leading-tight">عبد النور فون <br><span class="text-blue-400">خياركم الأول</span> للأصلي</h2>
+                <p class="text-lg md:text-xl mb-8 text-blue-100 max-w-xl">نوفر لكم أحدث الهواتف، الإكسسوارات الفاخرة، وقطع الغيار الأصلية مع ضمان حقيقي وخدمة ما بعد البيع.</p>
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="document.getElementById('categories').scrollIntoView()" class="bg-white text-blue-900 px-10 py-4 rounded-xl font-black shadow-xl hover:bg-blue-50 transition transform hover:scale-105">ابدأ التسوق</button>
+                    <a href="https://wa.me/213799449995" target="_blank" class="bg-green-500 text-white px-10 py-4 rounded-xl font-black shadow-xl hover:bg-green-600 transition flex items-center">
+                        <i class="fab fa-whatsapp ml-2"></i> اتصل بنا
+                    </a>
+                </div>
+            </div>
+            <div class="md:w-2/5 mt-12 md:mt-0 flex justify-center">
+                <div class="relative">
+                    <div class="absolute inset-0 bg-blue-400 rounded-full blur-3xl opacity-20 animate-pulse"></div>
+                    <i class="fas fa-shield-alt text-[12rem] text-blue-400 relative z-10"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Filters -->
+    <section id="categories" class="py-10 bg-white shadow-inner">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-10">
+                <h3 class="text-3xl font-black text-gray-900">أقسام المتجر</h3>
+                <div class="h-1.5 w-20 bg-blue-600 mx-auto mt-2 rounded-full"></div>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-3 md:gap-6 mb-8">
+                <button onclick="filterCategory('all')" class="cat-btn active-cat border-2 border-blue-600 px-8 py-3 rounded-2xl font-bold transition">الكل</button>
+                <button onclick="filterCategory('phones')" class="cat-btn border-2 border-gray-200 px-8 py-3 rounded-2xl font-bold hover:border-blue-300 transition">هواتف ذكية</button>
+                <button onclick="filterCategory('accessories')" class="cat-btn border-2 border-gray-200 px-8 py-3 rounded-2xl font-bold hover:border-blue-300 transition">إكسسوارات</button>
+                <button onclick="filterCategory('parts')" class="cat-btn border-2 border-gray-200 px-8 py-3 rounded-2xl font-bold hover:border-blue-300 transition">قطع غيار</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="py-12 min-h-screen">
+        <div class="container mx-auto px-4">
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-right">
+                <!-- Products via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Sidebar (Fixed Positioning) -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-96 bg-white shadow-2xl flex flex-col border-l border-gray-200">
+        <div class="p-6 bg-blue-900 text-white flex justify-between items-center">
+            <h3 class="text-xl font-bold">سلتي</h3>
+            <button onclick="toggleCart()" class="text-white hover:rotate-90 transition duration-300">
+                <i class="fas fa-times fa-lg"></i>
+            </button>
+        </div>
+        <div id="cart-items" class="flex-grow overflow-y-auto p-4 space-y-4">
+            <!-- Items injected by JS -->
+        </div>
+        <div class="p-6 border-t bg-gray-50 text-right">
+            <div class="flex justify-between font-black text-xl mb-6">
+                <span>الإجمالي:</span>
+                <span id="cart-total" class="text-blue-700 font-bold">0 د.ج</span>
+            </div>
+            <button onclick="sendWhatsAppOrder()" class="w-full bg-green-600 text-white py-4 rounded-xl font-black text-lg shadow-lg hover:bg-green-700 transition flex items-center justify-center">
+                <i class="fab fa-whatsapp ml-2 text-2xl"></i> اطلب عبر واتساب
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-16 pb-8">
+        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-12 text-right">
+            <div>
+                <div class="flex items-center space-x-reverse space-x-3 mb-6">
+                    <div class="bg-blue-600 p-2 rounded-lg text-white">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <h4 class="text-2xl font-black">عبد النور فون</h4>
+                </div>
+                <p class="text-gray-400 leading-relaxed">نحن ملتزمون بتقديم أفضل تجربة شراء للهواتف في المنطقة. الجودة هي شعارنا والصدق هو رأس مالنا.</p>
+            </div>
+            <div>
+                <h4 class="text-xl font-bold mb-6 border-r-4 border-blue-600 pr-4">خدماتنا</h4>
+                <ul class="space-y-3 text-gray-400">
+                    <li><i class="fas fa-check-circle text-blue-500 ml-2"></i> بيع الهواتف الجديدة والمستعملة</li>
+                    <li><i class="fas fa-check-circle text-blue-500 ml-2"></i> صيانة احترافية (قطع أصلية)</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-xl font-bold mb-6 border-r-4 border-blue-600 pr-4">تواصل مباشر</h4>
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-reverse space-x-3">
+                        <i class="fas fa-phone text-blue-500 w-6"></i>
+                        <span class="text-gray-400">0799449995</span>
+                    </div>
+                    <div class="flex space-x-reverse space-x-4 mt-6">
+                        <a href="https://wa.me/213799449995" target="_blank" class="bg-green-700 p-3 rounded-full hover:bg-green-600 transition"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-16 pt-8 border-t border-gray-800 text-gray-500 text-sm">
+            <p>&copy; 2024 متجر عبد النور فون</p>
+        </div>
+    </footer>
+
+    <script>
+        const products = [
+            { id: 1, name: "Samsung Galaxy S24 Ultra", category: "phones", brand: "Samsung", price: 185000, img: "https://placehold.co/400x400/003366/white?text=S24+Ultra" },
+            { id: 2, name: "iPhone 15 Pro Max", category: "phones", brand: "Apple", price: 215000, img: "https://placehold.co/400x400/555555/white?text=iPhone+15" },
+            { id: 3, name: "Samsung Watch 6", category: "accessories", brand: "Samsung", price: 38000, img: "https://placehold.co/400x400/silver/black?text=Watch+6" },
+            { id: 4, name: "AirPods Pro 2", category: "accessories", brand: "Apple", price: 34000, img: "https://placehold.co/400x400/white/black?text=AirPods" },
+            { id: 5, name: "شاشة S23 Original", category: "parts", brand: "Samsung", price: 28000, img: "https://placehold.co/400x400/black/white?text=S23+Screen" },
+            { id: 6, name: "بطارية iPhone 12", category: "parts", brand: "Apple", price: 9500, img: "https://placehold.co/400x400/red/white?text=Battery" },
+            { id: 7, name: "Redmi Note 13", category: "phones", brand: "Xiaomi", price: 42000, img: "https://placehold.co/400x400/orange/white?text=Redmi+13" },
+            { id: 8, name: "Xiaomi Fast Charger", category: "accessories", brand: "Xiaomi", price: 3500, img: "https://placehold.co/400x400/white/orange?text=Charger" },
+        ];
+
+        let cart = [];
+
+        function renderProducts(items) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = items.map(p => `
+                <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl overflow-hidden product-card border border-gray-100 transition duration-300">
+                    <img src="${p.img}" alt="${p.name}" class="w-full h-60 object-cover">
+                    <div class="p-5">
+                        <span class="text-blue-600 text-xs font-bold bg-blue-50 px-2 py-1 rounded">${p.brand}</span>
+                        <h4 class="text-lg font-bold mt-2 truncate">${p.name}</h4>
+                        <p class="text-blue-700 font-black text-xl mt-2">${p.price.toLocaleString()} د.ج</p>
+                        <button onclick="addToCart(${p.id})" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold mt-4 hover:bg-blue-700 transition">
+                            أضف للسلة
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterCategory(cat) {
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active-cat'));
+            event.currentTarget.classList.add('active-cat');
+            const filtered = cat === 'all' ? products : products.filter(p => p.category === cat);
+            renderProducts(filtered);
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            sidebar.classList.toggle('cart-visible');
+            overlay.classList.toggle('active');
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            updateCart();
+            toggleCart(); 
+        }
+
+        function updateCart() {
+            const cartCount = document.getElementById('cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            
+            cartCount.innerText = cart.length;
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-center text-gray-400 mt-20">السلة فارغة</p>';
+                cartTotal.innerText = '0 د.ج';
+                return;
+            }
+
+            let total = 0;
+            cartItems.innerHTML = cart.map((item, index) => {
+                total += item.price;
+                return `
+                    <div class="flex items-center space-x-reverse space-x-4 bg-gray-50 p-3 rounded-xl text-right border border-gray-100">
+                        <img src="${item.img}" class="w-12 h-12 rounded object-cover shadow-sm">
+                        <div class="flex-grow">
+                            <h5 class="text-sm font-bold">${item.name}</h5>
+                            <p class="text-blue-700 font-bold">${item.price.toLocaleString()} د.ج</p>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-red-500 p-2 hover:bg-red-50 rounded-lg transition"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                `;
+            }).join('');
+            cartTotal.innerText = total.toLocaleString() + ' د.ج';
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function sendWhatsAppOrder() {
+            if(cart.length === 0) return;
+            let message = "مرحباً عبد النور فون، أريد طلب:\n";
+            cart.forEach(item => message += `- ${item.name} (${item.price.toLocaleString()} د.ج)\n`);
+            message += `\n*الإجمالي:* ${document.getElementById('cart-total').innerText}`;
+            window.open(`https://wa.me/213799449995?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        window.onload = () => {
+            renderProducts(products);
+            updateCart();
+        };
+    </script>
+</body>
+</html>
